@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-
+import { upload } from '@vercel/blob/client';
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 const easeOutBack = (x) => { const c1 = 1.1, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
@@ -11,7 +11,7 @@ document.body.style.cssText += ';touch-action:manipulation;user-select:none;-web
 
 /* shared finale state */
 let finaleStarted = false, bitmap = null, layers = null;
-let phrases = [], person = '', finalMsg = '', photoName = '';
+let phrases = [], person = '', finalMsg = '', uploadedUrl = '';
 let photoShown = false, photoT0 = 0, mx = 0, my = 0, lastPtr = -99, DPR = 1;
 
 const scene = new THREE.Scene();
@@ -475,7 +475,7 @@ $('photo').addEventListener('change', async (e) => {
   try { bitmap = await createImageBitmap(f, { imageOrientation: 'from-image' }); }
   catch { bitmap = await createImageBitmap(f); }
   $('photoLabel').textContent = '✓ ' + f.name;
-  photoName = f.name;
+   uploadedUrl = '';
 });
 
 $('go').addEventListener('click', () => {
@@ -615,17 +615,44 @@ function showFinale() {
 let rt;
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (layers && bitmap) buildLayers(); }, 400); });
 /* ===== friend link ===== */
+async function uploadPhoto() {
+  const sc = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bitmap.width * sc);
+  c.height = Math.round(bitmap.height * sc);
+  c.getContext('2d').drawImage(bitmap, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+  const result = await upload('photo.jpg', blob, {
+    access: 'public',
+    handleUploadUrl: '/api/upload',
+    contentType: 'image/jpeg',
+  });
+  return result.url;
+}
+
 $('link').addEventListener('click', async () => {
-  const q = new URLSearchParams();
-  const n = $('name').value.trim(), w = $('wish').value.trim(), m = $('msg').value.trim();
-  if (n) q.set('name', n);
-  if (w) q.set('wish', w);
-  if (m) q.set('msg', m);
-  if (photoName) q.set('photo', '/' + photoName);
-  const url = location.origin + '/?' + q.toString();
-  try { await navigator.clipboard.writeText(url); $('link').textContent = '✓ Link copied'; }
-  catch { prompt('Copy this link:', url); }
-  setTimeout(() => ($('link').textContent = '🔗 Copy friend link'), 2500);
+  const btn = $('link');
+  btn.disabled = true;
+  try {
+    const q = new URLSearchParams();
+    const n = $('name').value.trim(), w = $('wish').value.trim(), m = $('msg').value.trim();
+    if (n) q.set('name', n);
+    q.set('wish', w || 'Happy Birthday');
+    if (m) q.set('msg', m);
+    if (bitmap) {
+      btn.textContent = '⏳ Uploading photo...';
+      if (!uploadedUrl) uploadedUrl = await uploadPhoto();
+      q.set('photo', uploadedUrl);
+    }
+    const url = location.origin + '/?' + q.toString();
+    try { await navigator.clipboard.writeText(url); btn.textContent = '✓ Link copied'; }
+    catch { prompt('Copy this link:', url); btn.textContent = '✓ Link ready'; }
+  } catch (err) {
+    console.error(err);
+    btn.textContent = '✗ Upload failed, try again';
+  }
+  btn.disabled = false;
+  setTimeout(() => (btn.textContent = '🔗 Copy friend link'), 2500);
 });
 
 /* ===== friend opens the link: form skipped, bouquet starts directly ===== */
@@ -637,7 +664,7 @@ if (qs.has('name') || qs.has('wish') || qs.has('photo')) {
   finalMsg = (qs.get('msg') || '').slice(0, 60) || phrases[0];
   const p = qs.get('photo');
   (async () => {
-    if (p && p.startsWith('/') && !p.startsWith('//')) {
+        if (p && /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(p)) {
       try {
         const blob = await (await fetch(p)).blob();
         try { bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
