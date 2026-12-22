@@ -35,10 +35,18 @@
       background: rgba(0,0,0,.45); color: #ffd9ea; border: 1px solid rgba(255,140,200,.4); border-radius: 20px; padding: 8px 14px; font: 500 13px Poppins, sans-serif; cursor: pointer; }
     #again.show { opacity: 1; pointer-events: auto; }
   </style>
+  <!-- friend link: form pehle paint se hi hidden -->
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.has('name') || q.has('wish') || q.has('photo')) {
+      document.documentElement.classList.add('skip');
+    }
+  </script>
+  <style>.skip #intro { display: none; }</style>
 </head>
 <body>
   <div id="intro">
-        <div class="card">
+    <div class="card">
       <h1>Bouquet Wish</h1>
       <p>Photo daalo, wish likho, aur ek surprise banao 💐</p>
       <label class="file" for="photo"><span id="photoLabel">📷 Choose a photo</span></label>
