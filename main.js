@@ -665,6 +665,7 @@ if (qs.has('name') || qs.has('wish') || qs.has('photo')) {
   const p = qs.get('photo');
   (async () => {
         if (p && /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(p)) {
+            $('again').textContent = '↻ Replay the wish';
       try {
         const blob = await (await fetch(p)).blob();
         try { bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
