@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bouquet Wish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: Poppins, system-ui, sans-serif; }
+    canvas { display: block; }
+    #wordphoto { position: fixed; left: 0; top: 0; z-index: 5; display: none; background: #000; }
+
+    #intro { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 30%, #3a0b25, #0a0309 70%); transition: opacity .8s; padding: 20px; box-sizing: border-box; }
+    #intro.hide { opacity: 0; pointer-events: none; }
+    .card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; text-align: center; color: #ffd9ea; }
+    .card h1 { margin: 0; font: 400 46px 'Great Vibes', cursive; color: #fff; text-shadow: 0 0 18px #ff5fae; }
+    .card p { margin: 0 0 6px; font-size: 14px; opacity: .8; }
+    .card small { font-size: 12px; opacity: .6; margin-top: -6px; }
+    .file, .card input[type=text], .card button { border-radius: 14px; border: 1px solid rgba(255,140,200,.4); padding: 14px; font: 500 15px Poppins, sans-serif; }
+    .file { cursor: pointer; background: rgba(255,95,174,.12); color: #ffd9ea; }
+    .card input[type=text] { background: rgba(255,255,255,.06); color: #fff; outline: none; }
+    .card input[type=text]:focus { border-color: #ff5fae; }
+    .card button { cursor: pointer; background: linear-gradient(135deg, #ff5fae, #ff2f8e); color: #fff; border: 0; margin-top: 4px; }
+
+    #title { position: fixed; left: 0; right: 0; z-index: 10; text-align: center; pointer-events: none; opacity: 0; transition: opacity 1.8s ease; }
+    #title.show { opacity: 1; }
+    #title.photo { bottom: 0; padding: 70px 16px max(30px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.88)); transition-delay: 3.2s; }
+    #title.center { top: 36%; }
+    .w1 { font: 400 clamp(44px, 13vw, 76px)/1.1 'Great Vibes', cursive; color: #ffe6f2; text-shadow: 0 0 20px #ff5fae; }
+    .w2 { font: 500 clamp(14px, 4vw, 20px) Poppins, sans-serif; letter-spacing: .32em; text-transform: uppercase; color: #ffb3d6; margin-top: 4px; }
+
+    #again { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 11; opacity: 0; pointer-events: none; transition: opacity 1s;
+      background: rgba(0,0,0,.45); color: #ffd9ea; border: 1px solid rgba(255,140,200,.4); border-radius: 20px; padding: 8px 14px; font: 500 13px Poppins, sans-serif; cursor: pointer; }
+    #again.show { opacity: 1; pointer-events: auto; }
+  </style>
+</head>
+<body>
+  <div id="intro">
+        <div class="card">
+      <h1>Bouquet Wish</h1>
+      <p>Photo daalo, wish likho, aur ek surprise banao 💐</p>
+      <label class="file" for="photo"><span id="photoLabel">📷 Choose a photo</span></label>
+      <input id="photo" type="file" accept="image/*" hidden />
+      <input id="name" type="text" placeholder="Name (optional)" maxlength="24" autocomplete="off" />
+      <input id="wish" type="text" placeholder="Words to build the photo" value="I love you, Happy Birthday" autocomplete="off" />
+      <small>☝️ Photo in words se banegi (comma se alag karo)</small>
+      <input id="msg" type="text" placeholder="Final wish message" value="Happy Birthday" maxlength="60" autocomplete="off" />
+      <small>☝️ Ye message photo ke neeche dikhega</small>
+      <button id="go">Create ✨</button>
+      <button id="link" type="button" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,140,200,.4)">🔗 Copy friend link</button>
+    </div>
+  </div>
+  <div id="title"></div>
+  <button id="again">↻ Make another</button>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
