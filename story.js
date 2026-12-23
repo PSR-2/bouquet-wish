@@ -1,5 +1,5 @@
 import { upload } from '@vercel/blob/client';
-
+import { makeMorph } from './morph.js';
 const $ = (id) => document.getElementById(id);
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 const ease = (x) => x * x * (3 - 2 * x);
@@ -15,7 +15,7 @@ let target = 0, prog = 0, touchY = null, startBouquet = () => {};
 $('link').previousElementSibling.insertAdjacentHTML('beforebegin', `
   <label class="file" for="photo2"><span id="photo2Label">📷 Second photo (optional)</span></label>
   <input id="photo2" type="file" accept="image/*" hidden />
-  <input id="msg2" type="text" placeholder="Quote for second photo" value="Thank you for always being nice to me" maxlength="80" autocomplete="off" />`);
+  <input id="msg2" type="text" placeholder="a messege for you" maxlength="300" autocomplete="off" />`);
 $('intro').style.cssText += ';align-items:flex-start;overflow-y:auto';
 document.querySelector('.card').style.margin = 'auto';
 
@@ -26,12 +26,27 @@ document.body.appendChild(wc);
 const wctx = wc.getContext('2d');
 const tmp = document.createElement('canvas');
 const tctx = tmp.getContext('2d');
-
+const morph = makeMorph(wc);
 const hint = document.createElement('div');
 hint.textContent = 'scroll down please ↓';
 hint.style.cssText = 'position:fixed;top:18px;left:0;right:0;z-index:10;text-align:center;color:#ffd1e6;font:500 16px Poppins,sans-serif;text-shadow:0 0 12px #ff5fae;pointer-events:none;opacity:0;transition:opacity .6s';
 document.body.appendChild(hint);
-
+document.head.insertAdjacentHTML('beforeend', `<style>
+  #env { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); z-index:12; display:none; background:none; border:0; cursor:pointer; color:#ffd9ea; font:500 14px Poppins,sans-serif; text-shadow:0 0 12px #ff5fae; white-space:nowrap; }
+  #env span { display:block; font-size:54px; animation:shake 1.6s infinite; }
+  @keyframes shake { 0%,60%,100% { transform:rotate(0) } 65%,75%,85% { transform:rotate(-12deg) } 70%,80%,90% { transform:rotate(12deg) } }
+  #popup { position:fixed; inset:0; z-index:25; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.75); }
+  #popup.open { display:flex; }
+  #popup div { max-width:360px; max-height:75vh; overflow-y:auto; padding:28px 22px; border-radius:18px; background:#fff3f8; color:#5a1535; text-align:center; font:400 30px/1.35 'Great Vibes',cursive; overflow-wrap:anywhere; }
+  #popup small { display:block; margin-top:16px; font:400 11px Poppins,sans-serif; opacity:.6; }
+</style>`);
+document.body.insertAdjacentHTML('beforeend', `
+  <button id="env"><span>💌</span>A message for you</button>
+  <div id="popup"><div><p id="popText"></p><small>band karne ke liye tap karo</small></div></div>`);
+const env = $('env'), popup = $('popup');
+env.addEventListener('click', () => { $('popText').textContent = msg2; popup.classList.add('open'); });
+popup.addEventListener('click', () => popup.classList.remove('open'));
+function showEnvelope(on) { env.style.display = on && msg2 ? 'block' : 'none'; }
 async function readImage(file) {
   try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch { return await createImageBitmap(file); }
@@ -42,7 +57,7 @@ function buildLayers(bitmap) {
   const cw = wc.width, ch = wc.height;
   const sc = Math.min((cw * 0.94) / bitmap.width, (ch * 0.74) / bitmap.height);
   const rw = Math.floor(bitmap.width * sc), rh = Math.floor(bitmap.height * sc);
-  const rx = Math.floor((cw - rw) / 2), ry =Math.floor((ch * 0.96 - rh) / 2);
+  const rx = Math.floor((cw - rw) / 2), ry = Math.floor((ch * 0.96 - rh) / 2);
   const s = document.createElement('canvas'); s.width = rw; s.height = rh;
   const sx = s.getContext('2d', { willReadFrequently: true });
   sx.drawImage(bitmap, 0, 0, rw, rh);
@@ -56,7 +71,7 @@ function buildLayers(bitmap) {
   for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > rw * rh * 0.01) { hi = i; break; } }
   if (hi - lo < 30) { lo = 0; hi = 255; }
 
-  const fs = Math.max(5.5, rh / 150), rowH = fs * 0.95;
+  const fs = Math.max(6, rh / 110), rowH = fs * 0.95;
   const unit = phrases.map((p) => (person ? p + ' ' + person : p)).join('   ') + '   ';
   const base = document.createElement('canvas'), col = document.createElement('canvas');
   base.width = col.width = cw; base.height = col.height = ch;
@@ -92,7 +107,8 @@ function buildLayers(bitmap) {
 
 function build() {
   if (!bmp1) return;
-  DPR = Math.min(devicePixelRatio || 1, 2);
+  DPR = Math.min(3, Math.max(2.5, devicePixelRatio || 1)); // extra sharp for zoom
+  resetZoom();
   wc.width = tmp.width = Math.floor(innerWidth * DPR);
   wc.height = tmp.height = Math.floor(innerHeight * DPR);
   wc.style.width = innerWidth + 'px'; wc.style.height = innerHeight + 'px';
@@ -106,6 +122,7 @@ function build() {
       ox: (Math.random() - 0.5) * wc.width * 0.9, oy: (Math.random() - 0.5) * wc.height * 0.6 });
   }
   wctx.drawImage(A.base, 0, 0);
+    if (B) morph?.set(A, B, tiles, wc.width, wc.height);
 }
 
 function drawMorph() {
@@ -155,34 +172,98 @@ function drawReveal(L, now) {
   const now = performance.now() / 1000;
   prog += (target - prog) * 0.1;
   if (Math.abs(target - prog) < 0.002) prog = target;
-  if (B && prog > 0 && prog < 1) drawMorph();
-  else drawReveal(B && prog >= 1 ? B : A, now);
+   const moving = B && prog > 0 && prog < 1;
+  if (!(moving && morph?.draw(prog))) {
+    morph?.hide();
+    if (moving) drawMorph(); // fallback without WebGL
+    else drawReveal(B && prog >= 1 ? B : A, now);
+  }
   if (B) {
     const q = $('quote');
-    if (q) {
-      const side = prog < 0.5 ? '1' : '2';
-      if (q.dataset.side !== side) {
-        q.dataset.side = side;
-        q.innerHTML = side === '1' ? `<div class="w1">${esc(msg1)}</div>`
-          : `<div class="w1" style="font-size:clamp(30px,8vw,52px)">${esc(msg2)}</div>`;
-      }
-      q.style.opacity = Math.abs(1 - 2 * prog);
-    }
+        if (q) q.style.opacity = clamp01(1 - 2 * prog);
+    showEnvelope(prog > 0.98);
     hint.style.opacity = now - t0 > 5 && target < 0.05 ? 1 : 0;
   }
 })();
 
-/* ---- scroll (mouse wheel + finger swipe) ---- */
-const canScroll = () => shown && B && performance.now() / 1000 - t0 > 5;
-const move = (d) => { if (canScroll()) target = clamp01(target + d / (innerHeight * 0.8)); };
-addEventListener('wheel', (e) => move(e.deltaY), { passive: true });
-function point(e) { mx = e.clientX * DPR; my = e.clientY * DPR; lastPtr = performance.now() / 1000; }
-wc.addEventListener('pointerdown', (e) => { touchY = e.clientY; point(e); });
+/* ---- scroll + zoom (double tap / pinch, drag to move) ---- */
+const view = { z: 1, x: 0, y: 0 }, goal = { z: 1, x: 0, y: 0 };
+const fingers = new Map();
+let tapAt = 0, tapX = 0, tapY = 0, downX = 0, downY = 0;
+
+const ready = () => shown && performance.now() / 1000 - t0 > 5.3;
+const move = (d) => { if (ready() && B && !popup.classList.contains('open')) target = clamp01(target + d / (innerHeight * 1.6)); };
+
+function setGoal(z, x, y) {
+  goal.z = Math.min(Math.max(z, 1), 4.5);
+  goal.x = Math.min(0, Math.max(x, innerWidth * (1 - goal.z)));
+  goal.y = Math.min(0, Math.max(y, innerHeight * (1 - goal.z)));
+}
+// zoom so that the point under the finger stays in place
+function zoomAt(z, cx, cy, fromX = cx, fromY = cy) {
+  const k = Math.min(Math.max(z, 1), 4.5) / goal.z;
+  setGoal(z, cx - (fromX - goal.x) * k, cy - (fromY - goal.y) * k);
+}
+function resetZoom() { setGoal(1, 0, 0); }
+
+(function zoomLoop() {
+  requestAnimationFrame(zoomLoop);
+  if (!ready()) return;
+  for (const k of ['z', 'x', 'y']) view[k] += (goal[k] - view[k]) * 0.14;
+  wc.style.transformOrigin = '0 0';
+  wc.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
+  $('title').style.opacity = goal.z > 1 ? 0 : '';
+  if (goal.z > 1) hint.style.opacity = 0;
+    env.style.visibility = goal.z > 1 ? 'hidden' : '';
+})();
+
+function point(e) {
+  const r = wc.getBoundingClientRect();
+  mx = (e.clientX - r.left) * wc.width / r.width;
+  my = (e.clientY - r.top) * wc.height / r.height;
+  lastPtr = performance.now() / 1000;
+}
+
+addEventListener('wheel', (e) => {
+  if (goal.z > 1) zoomAt(goal.z * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY);
+  else move(e.deltaY);
+}, { passive: true });
+
+wc.addEventListener('pointerdown', (e) => {
+  wc.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  downX = e.clientX; downY = e.clientY;
+  point(e);
+});
+
 wc.addEventListener('pointermove', (e) => {
   point(e);
-  if (e.pointerType === 'touch' && touchY !== null) { move(touchY - e.clientY); touchY = e.clientY; }
+  const old = fingers.get(e.pointerId);
+  if (!old) return;
+  const now = { x: e.clientX, y: e.clientY };
+  const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
+  fingers.set(e.pointerId, now);
+  if (other) {
+    if (!ready()) return;
+    const d0 = Math.hypot(old.x - other.x, old.y - other.y) || 1;
+    const d1 = Math.hypot(now.x - other.x, now.y - other.y);
+    zoomAt(goal.z * d1 / d0, (now.x + other.x) / 2, (now.y + other.y) / 2, (old.x + other.x) / 2, (old.y + other.y) / 2);
+  } else if (goal.z > 1) setGoal(goal.z, goal.x + now.x - old.x, goal.y + now.y - old.y);
+  else if (e.pointerType === 'touch') move(old.y - now.y);
 });
-addEventListener('pointerup', () => { touchY = null; });
+
+function release(e) {
+  fingers.delete(e.pointerId);
+  if (e.type !== 'pointerup' || fingers.size || !ready()) return;
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) return;
+  const t = performance.now();
+  if (t - tapAt < 350 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 50) {
+    tapAt = 0;
+    if (goal.z > 1) resetZoom(); else zoomAt(3.5, e.clientX, e.clientY);
+  } else { tapAt = t; tapX = e.clientX; tapY = e.clientY; }
+}
+wc.addEventListener('pointerup', release);
+wc.addEventListener('pointercancel', release);
 
 export function showFinale() {
   const title = $('title');
@@ -191,12 +272,14 @@ export function showFinale() {
     shown = true; t0 = performance.now() / 1000;
     wc.style.display = 'block';
     wc.style.transformOrigin = '50% 38%';
-    wc.animate([{ opacity: 0, transform: 'scale(3.6)' }, { opacity: 1, transform: 'scale(1)' }],
+    const intro = wc.animate([{ opacity: 0, transform: 'scale(3.6)' }, { opacity: 1, transform: 'scale(1)' }],
       { duration: 5200, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'forwards' });
+    intro.onfinish = () => intro.cancel(); // free the transform for zoom
     title.className = 'photo';
   } else title.className = 'center';
   requestAnimationFrame(() => requestAnimationFrame(() => title.classList.add('show')));
   setTimeout(() => $('again').classList.add('show'), 6000);
+    if (!B) setTimeout(() => showEnvelope(true), 7000);
 }
 
 /* ---- form, friend link ---- */
@@ -250,17 +333,24 @@ export function initStory(onStart) {
       if (bmp1) q.set('photo', url1 || (url1 = await uploadPhoto(bmp1)));
       if (bmp1 && bmp2) {
         q.set('photo2', url2 || (url2 = await uploadPhoto(bmp2)));
-        q.set('msg2', val('msg2'));
       }
+      if (val('msg2')) q.set('msg2', val('msg2'));
       const url = location.origin + '/?' + q.toString();
-      try { await navigator.clipboard.writeText(url); btn.textContent = '✓ Link copied'; }
-      catch { prompt('Copy this link:', url); btn.textContent = '✓ Link ready'; }
+            try {
+        await navigator.clipboard.writeText(url);
+        btn.textContent = '✓ Link copied';
+        alert('Link copied to your clipboard! Share the link 💐');
+      } catch {
+        // auto-copy block ho gaya, user khud copy kare
+        btn.textContent = '✓ Link ready';
+        prompt('Copy this link and share it 💐', url);
+      }
     } catch (err) {
       console.error(err);
       btn.textContent = '✗ Upload failed, try again';
     }
     btn.disabled = false;
-    setTimeout(() => (btn.textContent = '🔗 Copy friend link'), 2500);
+    setTimeout(() => (btn.textContent = '💌 Share with friend'), 4000);
   });
 
   let rt;
@@ -272,7 +362,7 @@ export function initStory(onStart) {
     (async () => {
       [bmp1, bmp2] = await Promise.all([loadRemote(qs.get('photo')), loadRemote(qs.get('photo2'))]);
       begin(qs.get('wish') || 'Happy Birthday', (qs.get('name') || '').slice(0, 24),
-        (qs.get('msg') || '').slice(0, 60), (qs.get('msg2') || '').slice(0, 80));
+        (qs.get('msg') || '').slice(0, 60), (qs.get('msg2') || '').slice(0, 300));
     })();
   }
 }

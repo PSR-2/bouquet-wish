@@ -5,6 +5,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 const easeOutBack = (x) => { const c1 = 1.1, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 const easeInOut = (x) => x * x * (3 - 2 * x);
+const easeSoft = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -17,8 +18,9 @@ let photoShown = false, photoT0 = 0, mx = 0, my = 0, lastPtr = -99, DPR = 1;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const lowEnd = navigator.deviceMemory <= 2;
+const renderer = new THREE.WebGLRenderer({ antialias: !lowEnd });
+renderer.setPixelRatio(Math.min(devicePixelRatio, lowEnd ? 1.25 : navigator.deviceMemory <= 4 ? 1.5 : 2));
 document.body.appendChild(renderer.domElement);
 
 function fit() {
@@ -70,8 +72,8 @@ function makePetalTexture() {
   x.save(); x.clip();
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
   const rg = x.createRadialGradient(128, 300, 8, 128, 300, 210);
-  rg.addColorStop(0, '#ff1f84'); rg.addColorStop(0.45, '#ff5fae');
-  rg.addColorStop(0.8, 'rgba(255,170,215,0.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+   rg.addColorStop(0, '#e8327f'); rg.addColorStop(0.4, '#f783b7');
+  rg.addColorStop(0.75, 'rgba(255,196,222,0.6)'); rg.addColorStop(1, 'rgba(255,244,248,0)');
   x.fillStyle = rg; x.fillRect(0, 0, W, H);
   const lg = x.createLinearGradient(0, 512, 0, 380);
   lg.addColorStop(0, 'rgba(210,235,120,1)'); lg.addColorStop(1, 'rgba(210,235,120,0)');
@@ -80,7 +82,7 @@ function makePetalTexture() {
   x.beginPath(); x.moveTo(128, 505); x.lineTo(128, 80); x.stroke();
   x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 2;
   for (const off of [-26, 26]) { x.beginPath(); x.moveTo(128, 480); x.quadraticCurveTo(128 + off * 1.2, 300, 128 + off * 0.5, 120); x.stroke(); }
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 60; i++) {
     const y = rnd(170, 450), spread = 18 + (450 - y) * 0.1 + 28;
     x.fillStyle = `rgba(150,0,70,${rnd(0.45, 0.9)})`;
     x.beginPath(); x.arc(128 + rnd(-spread, spread), y, rnd(1.3, 3.6), 0, 7); x.fill();
@@ -153,22 +155,28 @@ function makeWingTexture() {
 
 /* ---------------- lily ---------------- */
 function makePetalGeo(len, width, curl) {
-  const g = new THREE.PlaneGeometry(width, len, 8, 18);
+  const g = new THREE.PlaneGeometry(width, len, 10, 22);
   g.translate(0, len / 2, 0);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const t = p.getY(i) / len, e = p.getX(i) / (width / 2);
+    const tip = clamp01((t - 0.65) / 0.35);
     p.setZ(i, curl * t * t * t * len + 0.05 * len * t * t
-      - 0.22 * width * e * e * (0.3 + 0.7 * t)
-      + 0.03 * Math.sin(t * 11) * Math.abs(e));
+      + 0.3 * curl * len * tip * tip                               // nok bahar mudi hui
+      - 0.24 * width * e * e * (0.3 + 0.7 * t)                     // katori shape
+      - 0.04 * width * Math.exp(-e * e * 30) * Math.sin(Math.PI * t) // beech ki nas
+      + 0.022 * len * Math.sin(t * 14) * e * e * e * e);           // lehradar kinare
   }
   g.computeVertexNormals();
   return g;
 }
 
+
 const petalTex = makePetalTexture();
-const petalMats = [0.82, 0.9, 1].map((s) => new THREE.MeshLambertMaterial({
+const petalMats = [0.82, 0.9, 1].map((s) => new THREE.MeshPhongMaterial({
   map: petalTex, color: new THREE.Color(s, s, s), side: THREE.DoubleSide, alphaTest: 0.5,
+  alphaToCoverage: true, shininess: 22, specular: 0x2b1720,
+  emissive: 0x2e2226, emissiveMap: petalTex,
 }));
 const outerGeo = makePetalGeo(0.95, 0.62, 0.6);
 const innerGeo = makePetalGeo(0.9, 0.72, 0.65);
@@ -229,10 +237,34 @@ for (let i = 0; i < COUNT; i++) {
   lily.group.rotateY(rnd(0, Math.PI * 2));
   lily.baseScale = rnd(0.8, 1.0);
   lily.delay = (polar / MAX_POLAR) * 0.4 + rnd(0, 0.2);
+    lily.home = lily.group.position.clone();
   bouquet.add(lily.group);
   lilies.push(lily);
 }
+// stems
+const stemRoot = new THREE.Vector3(0, -2.3, 0);
+const sprout = new THREE.Vector3(0, -1.5, 0);
+const stems = new THREE.InstancedMesh(
+  new THREE.CylinderGeometry(0.055, 0.08, 1, 6, 1, true).translate(0, 0.5, 0),
+  new THREE.MeshLambertMaterial({ color: 0x3f7d3a }),
+  COUNT
+);
+stems.frustumCulled = false;
+base.add(stems);
 
+const stemObj = new THREE.Object3D();
+const stemDir = new THREE.Vector3();
+function setStem(i, head, g) {
+  stemDir.subVectors(head, stemRoot);
+  const len = stemDir.length();
+  const thick = Math.min(g * 3, 1);
+  stemObj.position.copy(stemRoot);
+  stemObj.quaternion.setFromUnitVectors(up, stemDir.normalize());
+  stemObj.scale.set(thick, len, thick);
+  stemObj.updateMatrix();
+  stems.setMatrixAt(i, stemObj.matrix);
+  stems.instanceMatrix.needsUpdate = true;
+}
 // buds on the rim
 const budGeo = new THREE.SphereGeometry(0.17, 14, 14).scale(1, 2.8, 1).translate(0, 0.45, 0);
 const budMat = new THREE.MeshLambertMaterial({ color: 0xe9b7c9 });
@@ -394,7 +426,7 @@ addEventListener('pointerup', (e) => {
 
 /* ---------------- animation ---------------- */
 let start = Number.MAX_SAFE_INTEGER;
-const DURATION = 4;
+const DURATION = 5;
 let last = performance.now();
 
 renderer.setAnimationLoop(() => {
@@ -404,19 +436,29 @@ renderer.setAnimationLoop(() => {
   last = nowMs;
   const time = (nowMs - start) / 1000;
 
-  if (state === 'bloom' && time > DURATION + 0.6) { state = 'ready'; say('double tap ✨'); }
+  if (state === 'bloom' && time > DURATION * 1.25) { state = 'ready'; say('double tap ✨'); }
 
   // lily bloom + gentle sway
   for (const l of lilies) {
-    const p = clamp01((time / DURATION - l.delay) / 0.5);
-    if (state === 'bloom' || state === 'ready') l.group.scale.setScalar(l.baseScale * (0.82 + 0.18 * easeInOut(p)));
+        const p = clamp01((time / DURATION - l.delay - 0.2) / 0.45); // khilna
+    if (state === 'bloom' || state === 'ready') {
+      const g = easeSoft(clamp01((time / DURATION - l.delay * 0.6) / 0.45)); // ugna
+      l.group.visible = g > 0;
+      l.group.position.lerpVectors(sprout, l.home, g);
+      l.group.scale.setScalar(l.baseScale * Math.max(g, 0.001));
+            setStem(lilies.indexOf(l), l.group.position, g);
+            setStem(lilies.indexOf(l), l.group.position, g);
+    }
     for (const pt of l.petals) {
-      const pp = easeOutBack(clamp01((p - (pt.outer ? 0 : 0.14)) / 0.86));
+     const pp = easeSoft(clamp01((p - (pt.outer ? 0 : 0.14)) / 0.86));
       const sway = Math.sin(now * 1.3 + pt.phase) * 0.03 * clamp01(p);
       pt.mesh.rotation.x = 0.08 + (pt.open - 0.08) * pp + sway;
     }
     const ap = easeInOut(clamp01((p - 0.35) / 0.65));
-    for (const a of l.arms) a.arm.rotation.x = 0.04 + (a.open - 0.04) * ap;
+        for (const a of l.arms) {
+      a.arm.visible = ap > 0; // band phool ke andar draw karne ki zaroorat nahi
+      a.arm.rotation.x = 0.04 + (a.open - 0.04) * ap;
+    }
   }
 
   if (state === 'bloom' || state === 'ready') {
@@ -467,6 +509,7 @@ renderer.setAnimationLoop(() => {
 
   sparkles.material.opacity = 0.5 + 0.25 * Math.sin(now * 2);
   renderer.render(scene, camera);
+    if (state === 'done' && $('wordphoto').style.display === 'block') renderer.setAnimationLoop(null);
 });
 
 initStory(() => { start = performance.now() + 900; });
