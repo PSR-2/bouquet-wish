@@ -15,7 +15,7 @@ let target = 0, prog = 0, touchY = null, startBouquet = () => {};
 $('link').previousElementSibling.insertAdjacentHTML('beforebegin', `
   <label class="file" for="photo2"><span id="photo2Label">📷 Second photo (optional)</span></label>
   <input id="photo2" type="file" accept="image/*" hidden />
-  <input id="msg2" type="text" placeholder="a messege for you" maxlength="300" autocomplete="off" />`);
+     <textarea id="msg2" rows="2" placeholder="Type a message for your friend or special person" maxlength="300" style="border-radius:14px;border:1px solid rgba(255,140,200,.4);padding:14px;font:500 15px Poppins,sans-serif;background:rgba(255,255,255,.06);color:#fff;outline:none;resize:none"></textarea>`);
 $('intro').style.cssText += ';align-items:flex-start;overflow-y:auto';
 document.querySelector('.card').style.margin = 'auto';
 
@@ -35,14 +35,27 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   #env { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); z-index:12; display:none; background:none; border:0; cursor:pointer; color:#ffd9ea; font:500 14px Poppins,sans-serif; text-shadow:0 0 12px #ff5fae; white-space:nowrap; }
   #env span { display:block; font-size:54px; animation:shake 1.6s infinite; }
   @keyframes shake { 0%,60%,100% { transform:rotate(0) } 65%,75%,85% { transform:rotate(-12deg) } 70%,80%,90% { transform:rotate(12deg) } }
-  #popup { position:fixed; inset:0; z-index:25; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.75); }
+  #popup { position:fixed; inset:0; z-index:25; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.8); }
   #popup.open { display:flex; }
-  #popup div { max-width:360px; max-height:75vh; overflow-y:auto; padding:28px 22px; border-radius:18px; background:#fff3f8; color:#5a1535; text-align:center; font:400 30px/1.35 'Great Vibes',cursive; overflow-wrap:anywhere; }
-  #popup small { display:block; margin-top:16px; font:400 11px Poppins,sans-serif; opacity:.6; }
+  .envl { position:absolute; width:240px; height:150px; pointer-events:none; animation:envOut .5s ease-in 1.5s forwards; }
+  .envl i { position:absolute; left:0; right:0; top:0; bottom:0; border-radius:8px; }
+  .envl .back { background:#d9568c; }
+  .envl .paper { left:14px; right:14px; top:10px; bottom:10px; z-index:1; background:#fff3f8; animation:rise .7s ease-out .7s forwards; }
+  .envl .front { z-index:2; background:#ff8fbd; clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%); }
+  .envl .flap { bottom:42%; z-index:3; background:#ff6fa8; clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; animation:flap .6s ease-in-out .15s forwards; }
+  .letter { max-width:360px; max-height:75vh; overflow-y:auto; padding:28px 22px; border-radius:18px; background:#fff3f8; color:#5a1535; text-align:center; font:400 30px/1.35 'Great Vibes',cursive; overflow-wrap:anywhere; box-shadow:0 0 40px rgba(255,95,174,.5); opacity:0; animation:letterIn .8s cubic-bezier(.2,.9,.3,1.15) 1.7s forwards; }
+  .letter small { display:block; margin-top:16px; font:400 11px Poppins,sans-serif; opacity:.6; }
+  @keyframes flap { 50% { z-index:3 } 51% { z-index:0 } to { transform:perspective(600px) rotateX(180deg); z-index:0 } }
+  @keyframes rise { to { transform:translateY(-95px) } }
+  @keyframes envOut { to { opacity:0; transform:translateY(80px) scale(.9) } }
+  @keyframes letterIn { from { opacity:0; transform:translateY(-60px) scale(.4) } to { opacity:1; transform:none } }
 </style>`);
 document.body.insertAdjacentHTML('beforeend', `
   <button id="env"><span>💌</span>A message for you</button>
-  <div id="popup"><div><p id="popText"></p><small>band karne ke liye tap karo</small></div></div>`);
+  <div id="popup">
+    <div class="envl"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i></div>
+    <div class="letter"><p id="popText"></p><small>band karne ke liye tap karo</small></div>
+  </div>`);
 const env = $('env'), popup = $('popup');
 env.addEventListener('click', () => { $('popText').textContent = msg2; popup.classList.add('open'); });
 popup.addEventListener('click', () => popup.classList.remove('open'));
@@ -318,7 +331,23 @@ async function loadRemote(u) {
 export function initStory(onStart) {
   startBouquet = onStart;
   const val = (id) => $(id).value.trim();
-  $('go').addEventListener('click', () => begin(val('wish'), val('name'), val('msg'), val('msg2')));
+  const bar = document.createElement('button');
+  bar.textContent = '👀 This is a preview. Tap to get your friend link';
+  bar.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:13;display:none;width:max-content;max-width:90vw;padding:9px 16px;border:0;border-radius:20px;background:#ff2f8e;color:#fff;font:500 12px Poppins,sans-serif;cursor:pointer';
+  document.body.appendChild(bar);
+
+  let previewed = false;
+  $('go').addEventListener('click', () => {
+    if (previewed) { $('intro').classList.add('hide'); return; }
+    previewed = true;
+    begin(val('wish'), val('name'), val('msg'), val('msg2'));
+    bar.style.display = 'block';
+  });
+  bar.addEventListener('click', () => {
+    $('intro').classList.remove('hide');
+    $('go').textContent = '↩ Back to preview';
+    $('intro').scrollTop = $('intro').scrollHeight;
+  });
   $('again').addEventListener('click', () => location.reload());
 
   $('link').addEventListener('click', async () => {
