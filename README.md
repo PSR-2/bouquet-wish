@@ -2,7 +2,7 @@
 
 An interactive surprise for any special moment: birthdays, proposals, "Will you marry me?", anniversaries, New Year and more. A 3D lily bouquet blooms, bursts on double tap, and reveals a photo made entirely of your own words. Add a photo and a message, then share it with a single link.
 
-The form starts with birthday text by default. Change the words and messages to suit your occasion.
+The form shows rotating examples for different occasions. Type your own words and message.
 
 **Live:** https://bouquet-wish.vercel.app/
 

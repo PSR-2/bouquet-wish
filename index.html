@@ -22,6 +22,7 @@
     .file { cursor: pointer; background: rgba(255,95,174,.12); color: #ffd9ea; }
     .card input[type=text] { background: rgba(255,255,255,.06); color: #fff; outline: none; }
     .card input[type=text]:focus { border-color: #ff5fae; }
+    .card input[type=text]::placeholder { color: rgba(255,217,234,var(--ph, .5)); }
     .card button { cursor: pointer; background: linear-gradient(135deg, #ff5fae, #ff2f8e); color: #fff; border: 0; margin-top: 4px; }
 
     #title { position: fixed; left: 0; right: 0; z-index: 10; text-align: center; pointer-events: none; opacity: 0; transition: opacity 1.8s ease; }
@@ -52,17 +53,42 @@
       <label class="file" for="photo"><span id="photoLabel">📷 Choose a photo</span></label>
       <input id="photo" type="file" accept="image/*" hidden />
       <input id="name" type="text" placeholder="Name (optional)" maxlength="24" autocomplete="off" />
-      <input id="wish" type="text" placeholder="Words to build the photo" value="I love you, Happy Birthday" autocomplete="off" />
+      <input id="wish" type="text" aria-label="Words to build the photo" autocomplete="off" />
       <small>☝️ The Photo of your friend or special person is made from these words (use comma to separate words)</small>
-      <input id="msg" type="text" placeholder="Final wish message" value="Happy Birthday" maxlength="60" autocomplete="off" />
+      <input id="msg" type="text" aria-label="Final wish message" maxlength="60" autocomplete="off" />
       <small>☝️ This message is shown below the photo</small>
       <button id="go">👀 See preview</button>
       <button id="link" type="button" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,140,200,.4)">🔗 Copy friend link</button>
-            <div style="margin-top:10px;font-size:11px;letter-spacing:.08em;opacity:.55">Developed independently by PUSHPDEEP SR</div>
+      <div style="margin-top:10px;font-size:11px;letter-spacing:.08em;opacity:.55">Developed independently by PUSHPDEEP SR</div>
     </div>
   </div>
   <div id="title"></div>
   <button id="again">↻ Make another</button>
+
+  <!-- rotating examples: user likhte hi placeholder apne aap chhup jata hai -->
+  <script>
+    if (!document.documentElement.classList.contains('skip')) {
+      const examples = ['Happy Birthday', 'Will you be my girlfriend?', 'Happy Anniversary', 'Will you marry me?', 'Happy New Year'];
+      const fields = [document.getElementById('wish'), document.getElementById('msg')];
+      const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+      const each = (fn) => fields.forEach(fn);
+
+      (async () => {
+        for (let i = 0; ; i = (i + 1) % examples.length) {
+          each((f) => { f.placeholder = ''; f.style.setProperty('--ph', 0.5); });
+          for (const ch of examples[i]) {            // type
+            each((f) => { f.placeholder += ch; });
+            await sleep(80);
+          }
+          await sleep(1200);                         // ruko
+          for (let a = 10; a >= 0; a--) {            // fade
+            each((f) => f.style.setProperty('--ph', a / 20));
+            await sleep(50);
+          }
+        }
+      })();
+    }
+  </script>
   <script type="module" src="/main.js"></script>
 </body>
 </html>
