@@ -33,28 +33,43 @@ hint.style.cssText = 'position:fixed;top:18px;left:0;right:0;z-index:10;text-ali
 document.body.appendChild(hint);
 document.head.insertAdjacentHTML('beforeend', `<style>
   #env { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); z-index:12; display:none; background:none; border:0; cursor:pointer; color:#ffd9ea; font:500 14px Poppins,sans-serif; text-shadow:0 0 12px #ff5fae; white-space:nowrap; }
-  #env span { display:block; font-size:54px; animation:shake 1.6s infinite; }
-  @keyframes shake { 0%,60%,100% { transform:rotate(0) } 65%,75%,85% { transform:rotate(-12deg) } 70%,80%,90% { transform:rotate(12deg) } }
+    #env span { display:block; margin-bottom:8px; animation:shake 3s ease-in-out infinite; }
+  @keyframes shake { 0%,70%,100% { transform:rotate(0) } 78% { transform:rotate(-5deg) } 86% { transform:rotate(4deg) } 93% { transform:rotate(-2deg) } }
   #popup { position:fixed; inset:0; z-index:25; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.8); }
   #popup.open { display:flex; }
-  .envl { position:absolute; width:240px; height:150px; pointer-events:none; animation:envOut .5s ease-in 1.5s forwards; }
+  .envl { position:absolute; width:240px; height:150px; pointer-events:none; animation:envOut .5s ease-in 1.8s forwards; }
   .envl i { position:absolute; left:0; right:0; top:0; bottom:0; border-radius:8px; }
-  .envl .back { background:#d9568c; }
-  .envl .paper { left:14px; right:14px; top:10px; bottom:10px; z-index:1; background:#fff3f8; animation:rise .7s ease-out .7s forwards; }
-  .envl .front { z-index:2; background:#ff8fbd; clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%); }
-  .envl .flap { bottom:42%; z-index:3; background:#ff6fa8; clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; animation:flap .6s ease-in-out .15s forwards; }
-  .letter { max-width:360px; max-height:75vh; overflow-y:auto; padding:28px 22px; border-radius:18px; background:#fff3f8; color:#5a1535; text-align:center; font:400 30px/1.35 'Great Vibes',cursive; overflow-wrap:anywhere; box-shadow:0 0 40px rgba(255,95,174,.5); opacity:0; animation:letterIn .8s cubic-bezier(.2,.9,.3,1.15) 1.7s forwards; }
-  .letter small { display:block; margin-top:16px; font:400 11px Poppins,sans-serif; opacity:.6; }
+    .envl .back { background:linear-gradient(#8a4563,#5c2943); box-shadow:inset 0 0 0 1px #e2bd93; }
+  .envl .paper { left:14px; right:14px; top:10px; bottom:10px; z-index:1; background:#fff1f3; box-shadow:inset 0 0 0 1px #e2bd93; animation:rise .6s ease-out 1.1s forwards; }
+  .envl .front { z-index:2; background:linear-gradient(#a4526f,#6e3150); clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%); }
+  .envl .flap { bottom:42%; z-index:3; background:linear-gradient(#c56d8a,#94466a); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; animation:flap .6s ease-in-out .5s forwards; }
+  .envl .seal { position:absolute; left:50%; top:54px; margin-left:-31px; z-index:4; animation:sealOff .4s ease-in .1s forwards; }
+  @keyframes sealOff { to { opacity:0; transform:scale(1.5) } }
+  .letter { max-width:360px; max-height:75vh; overflow-y:auto; padding:30px 26px; border-radius:12px; background:linear-gradient(#fff6f4,#fbe3e8); outline:1px solid #cf9f70; outline-offset:-10px; box-shadow:0 0 40px rgba(224,82,122,.35); color:#6e2342; text-align:center; font:500 26px/1.45 'Cormorant Garamond',serif; overflow-wrap:anywhere; opacity:0; animation:letterIn .8s cubic-bezier(.2,.9,.3,1.15) 2s forwards; }
+  .letter small { display:block; margin-top:16px; font:400 11px Poppins,sans-serif; opacity:.55; }
   @keyframes flap { 50% { z-index:3 } 51% { z-index:0 } to { transform:perspective(600px) rotateX(180deg); z-index:0 } }
   @keyframes rise { to { transform:translateY(-95px) } }
   @keyframes envOut { to { opacity:0; transform:translateY(80px) scale(.9) } }
   @keyframes letterIn { from { opacity:0; transform:translateY(-60px) scale(.4) } to { opacity:1; transform:none } }
 </style>`);
 document.body.insertAdjacentHTML('beforeend', `
-  <button id="env"><span>💌</span>A message for you</button>
+  <button id="env"><span><svg viewBox="0 0 96 66" width="96" height="66">
+  <defs>
+    <linearGradient id="eb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8a4563"/><stop offset="1" stop-color="#5c2943"/></linearGradient>
+    <linearGradient id="ef" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9647f"/><stop offset="1" stop-color="#8d4262"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="94" height="64" rx="6" fill="url(#eb)" stroke="#e2bd93"/>
+  <path d="M3 63L38 34M93 63L58 34" fill="none" stroke="#e2bd93" opacity=".6"/>
+  <path d="M3 3L48 40L93 3Z" fill="url(#ef)" stroke="#e2bd93" stroke-linejoin="round"/>
+  <path d="M39 41Q25 39 22 51Q35 54 42 46ZM57 41Q71 39 74 51Q61 54 54 46Z" fill="#6fa070"/>
+  <g fill="#f28ba6" stroke="#b83d63"><circle cx="48" cy="31" r="7"/><circle cx="55" cy="36" r="7"/><circle cx="52" cy="44" r="7"/><circle cx="44" cy="44" r="7"/><circle cx="41" cy="36" r="7"/></g>
+  <circle cx="48" cy="38" r="8" fill="#e0527a"/>
+  <path d="M43 39a5 5 0 1 1 7 4M46 38a2.5 2.5 0 1 1 3 2" fill="none" stroke="#fff0f4" stroke-width="1.4" stroke-linecap="round"/>
+</svg></span>A message for you</button>
   <div id="popup">
-    <div class="envl"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i></div>
-    <div class="letter"><p id="popText"></p><small>band karne ke liye tap karo</small></div>
+    <div class="envl"><i class="back"></i><i class="paper"></i><i class="front"></i><i class="flap"></i><svg class="seal" viewBox="27 17 42 42" width="62" height="62"><g fill="#f28ba6" stroke="#b83d63"><circle cx="48" cy="31" r="7"/><circle cx="55" cy="36" r="7"/><circle cx="52" cy="44" r="7"/><circle cx="44" cy="44" r="7"/><circle cx="41" cy="36" r="7"/></g><circle cx="48" cy="38" r="8" fill="#e0527a"/><path d="M43 39a5 5 0 1 1 7 4M46 38a2.5 2.5 0 1 1 3 2" fill="none" stroke="#fff0f4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="letter">
+<svg viewBox="18 20 60 36" width="90" height="54"><path d="M39 41Q25 39 22 51Q35 54 42 46ZM57 41Q71 39 74 51Q61 54 54 46Z" fill="#6fa070"/><g fill="#f28ba6" stroke="#b83d63"><circle cx="48" cy="31" r="7"/><circle cx="55" cy="36" r="7"/><circle cx="52" cy="44" r="7"/><circle cx="44" cy="44" r="7"/><circle cx="41" cy="36" r="7"/></g><circle cx="48" cy="38" r="8" fill="#e0527a"/><path d="M43 39a5 5 0 1 1 7 4M46 38a2.5 2.5 0 1 1 3 2" fill="none" stroke="#fff0f4" stroke-width="1.4" stroke-linecap="round"/></svg><p id="popText"></p><small>band karne ke liye tap karo</small></div>
   </div>`);
 const env = $('env'), popup = $('popup');
 env.addEventListener('click', () => { $('popText').textContent = msg2; popup.classList.add('open'); });
