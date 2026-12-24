@@ -65,7 +65,8 @@ function select(id) {
   cards.forEach((c) => c.classList.toggle('on', c.dataset.id === id));
 }
 cards.forEach((c) => c.addEventListener('click', () => select(c.dataset.id)));
-select('lily');
+const wanted = new URLSearchParams(location.search).get('flower');
+select(Object.hasOwn(styles, wanted) ? wanted : 'lily');
 
 function show(second) {
   form.style.display = second ? 'none' : '';
