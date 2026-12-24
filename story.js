@@ -333,7 +333,7 @@ export function initStory(onStart) {
   const val = (id) => $(id).value.trim();
   const bar = document.createElement('button');
   bar.textContent = '👀 This is a preview. Tap to get your friend link';
-  bar.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:13;display:none;width:max-content;max-width:90vw;padding:9px 16px;border:0;border-radius:20px;background:#ff2f8e;color:#fff;font:500 12px Poppins,sans-serif;cursor:pointer';
+  bar.style.cssText = 'position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:13;display:none;width:max-content;max-width:90vw;padding:9px 16px;border:0;border-radius:20px;background:#ff2f8e;color:#fff;font:500 12px Poppins,sans-serif;cursor:pointer';
   document.body.appendChild(bar);
 
   let previewed = false;
