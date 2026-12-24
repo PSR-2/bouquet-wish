@@ -357,6 +357,7 @@ export function initStory(onStart) {
       const q = new URLSearchParams();
       if (val('name')) q.set('name', val('name'));
       q.set('wish', val('wish') || 'Happy Birthday');
+      q.set('flower', document.body.dataset.flower || 'lily');
       if (val('msg')) q.set('msg', val('msg'));
       btn.textContent = '⏳ Uploading...';
       if (bmp1) q.set('photo', url1 || (url1 = await uploadPhoto(bmp1)));

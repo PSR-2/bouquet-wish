@@ -44,19 +44,68 @@
     }
   </script>
   <style>.skip #intro { display: none; }</style>
+ <style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap');
+
+  #intro { background: #151216; }
+  #intro .card:not(#picker) { max-width: 360px; gap: 14px; text-align: left; color: #ece8e3; }
+  #intro .card:not(#picker) h1 { font: 500 40px/1.1 'Cormorant Garamond', serif; color: #ece8e3; text-shadow: none; }
+  #intro .card:not(#picker) p { opacity: 1; color: #a49ca3; margin-bottom: 10px; }
+  #intro .card:not(#picker) h1, #intro .card:not(#picker) h1 + p { text-align: center; }
+  #intro .card:not(#picker) small { opacity: 1; color: #8d858c; line-height: 1.5; }
+
+  #intro .card:not(#picker) .file { background: none; border: 1px dashed #4a424a; border-radius: 8px; color: #ece8e3; text-align: center; }
+
+  #intro .card:not(#picker) input[type=text],
+  #intro .card:not(#picker) textarea {
+    background: none !important; color: #ece8e3 !important;
+    border: 0 !important; border-bottom: 1px solid #3a333a !important;
+    border-radius: 0 !important; padding: 12px 0 !important;
+  }
+  #intro .card:not(#picker) input[type=text]:focus,
+  #intro .card:not(#picker) textarea:focus { border-bottom-color: #d9a5b3 !important; }
+  #intro .card:not(#picker) input[type=text]::placeholder { color: rgba(236,232,227,var(--ph, .5)); }
+
+  #intro .card:not(#picker) > button { background: #d9a5b3; color: #1d1519; border-radius: 8px; margin-top: 10px; }
+  #intro .card:not(#picker) > button:focus-visible { outline: 2px solid #ece8e3; outline-offset: 3px; }
+#intro .bw { display: block; width: 100%; height: auto; overflow: visible; }
+</style>
 </head>
 <body>
   <div id="intro">
     <div class="card">
-      <h1>Bouquet Wish</h1>
+     <h1 aria-label="Bouquet Wish">
+<svg class="bw" viewBox="0 0 340 120" aria-hidden="true">
+  <defs>
+    <path id="vn" fill="none" stroke="#7f9a7c" stroke-width="2.2" stroke-linecap="round"
+      d="M14 72C30 100 52 96 68 66S104 30 124 60S160 98 182 66S218 28 240 58S280 96 302 64S322 30 334 36"/>
+    <path id="lf" fill="#6f8f6e" d="M0 0Q6-13 20-8Q13 5 0 0Z"/>
+    <g id="rs">
+      <circle r="9" fill="#d9899f"/>
+      <path fill="none" stroke="#5c2b3b" stroke-width="1.3" stroke-linecap="round" d="M-6 1a6 6 0 0 1 11-4M6 1a6 6 0 0 1-10 4M-3 0a3 3 0 0 1 6 0a2 2 0 0 1-4 1"/>
+    </g>
+    <clipPath id="front"><path d="M56 0h28v120H56zM168 0h28v120h-28zM284 0h26v120h-26z"/></clipPath>
+  </defs>
+  <use href="#vn"/>
+  <text x="170" y="74" text-anchor="middle" textLength="272" font-size="54" fill="#ece8e3">Bouquet Wish</text>
+  <use href="#vn" clip-path="url(#front)"/>
+  <use href="#lf" transform="translate(98 40) rotate(-35)"/>
+  <use href="#lf" transform="translate(212 39) rotate(-30)"/>
+  <use href="#lf" transform="translate(40 91) rotate(35)"/>
+  <use href="#lf" transform="translate(270 85) rotate(30)"/>
+  <use href="#rs" x="14" y="72"/>
+  <use href="#rs" x="152" y="87"/>
+  <use href="#rs" x="328" y="34"/>
+</svg>
+</h1>
       <p>Photo daalo, wish likho, aur ek surprise banao 💐</p>
       <label class="file" for="photo"><span id="photoLabel">📷 Choose a photo</span></label>
       <input id="photo" type="file" accept="image/*" hidden />
       <input id="name" type="text" placeholder="Name (optional)" maxlength="24" autocomplete="off" />
       <input id="wish" type="text" aria-label="Words to build the photo" autocomplete="off" />
-      <small>☝️ The Photo of your friend or special person is made from these words (use comma to separate words)</small>
+      <small>These words are used to create the photo. Separate them with commas.</small>
       <input id="msg" type="text" aria-label="Final wish message" maxlength="60" autocomplete="off" />
-      <small>☝️ This message is shown below the photo</small>
+      <small> This message will be shown below the photo</small>
       <button id="go">👀 See preview</button>
       <button id="link" type="button" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,140,200,.4)">🔗 Copy friend link</button>
       <div style="margin-top:10px;font-size:11px;letter-spacing:.08em;opacity:.55">Developed independently by PUSHPDEEP SR</div>

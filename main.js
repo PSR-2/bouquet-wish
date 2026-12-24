@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { upload } from '@vercel/blob/client';
 import { initStory, showFinale } from './story.js';
+import './picker.js';
+import './again.js';
+import { setFlower } from './flowers.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 const easeOutBack = (x) => { const c1 = 1.1, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
@@ -511,5 +514,9 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
     if (state === 'done' && $('wordphoto').style.display === 'block') renderer.setAnimationLoop(null);
 });
+
+const parts = { lilies, petalMats, outerGeo, innerGeo, budMat, ribbonMat, wrapGeo, makePetalGeo };
+addEventListener('flowerchange', () => setFlower(document.body.dataset.flower, parts));
+setFlower(new URLSearchParams(location.search).get('flower'), parts);
 
 initStory(() => { start = performance.now() + 900; });
