@@ -37,7 +37,7 @@ async function restore() {
 if (!document.documentElement.classList.contains('skip')) { // friend link par nahi
   const btn = document.createElement('button');
   btn.textContent = '💐 Choose another bouquet';
-  btn.style.cssText = 'position:fixed;top:calc(max(14px, env(safe-area-inset-top)) + 46px);right:14px;z-index:11;display:none;background:rgba(0,0,0,.45);color:#ffd9ea;border:1px solid rgba(255,140,200,.4);border-radius:20px;padding:8px 14px;font:500 13px Poppins,sans-serif;cursor:pointer';
+  btn.style.cssText = 'position:fixed;top:max(14px, env(safe-area-inset-top));right:154px;z-index:11;display:none;background:rgba(0,0,0,.45);color:#ffd9ea;border:1px solid rgba(255,140,200,.4);border-radius:20px;padding:8px 14px;font:500 13px Poppins,sans-serif;cursor:pointer';
   document.body.appendChild(btn);
 
   // "Make another" ke saath hi dikhe
