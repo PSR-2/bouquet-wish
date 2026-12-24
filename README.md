@@ -1,6 +1,6 @@
 # 💐 Bouquet Wish
 
-An interactive surprise for any special moment: birthdays, proposals, "Will you marry me?", anniversaries, New Year and more. A 3D lily bouquet blooms, bursts on double tap, and reveals a photo made entirely of your own words. Add a photo and a message, then share it with a single link.
+An interactive surprise for any special moment: birthdays, proposals, "Will you marry me?", anniversaries, New Year and more. A 3D bouquet of your choice (Lily, Rose, Sunflower or Daisy) blooms, bursts on double tap, and reveals a photo made entirely of your own words. Add a photo and a message, then share it with a single link.
 
 The form shows rotating examples for different occasions. Type your own words and message.
 
@@ -8,7 +8,9 @@ The form shows rotating examples for different occasions. Type your own words an
 
 ## Features
 
-- **3D lily bouquet:** flowers and stems grow from the centre and bloom, with a butterfly and sparkles. Double tap (or double click) to burst it.
+- **Choose your bouquet:** Lily, Rose, Sunflower or Daisy, each with its own wrapper. The friend link keeps your choice.
+- **3D bouquet:** flowers and stems grow from the centre and bloom, with a butterfly and sparkles. Double tap (or double click) to burst it.
+- **Choose another bouquet:** switch flowers without filling in the details again.
 - **Photo made of words:** the first photo is built from your wish words. Colour appears near your cursor or finger, with your wish message below.
 - **DNA whirlpool morph:** scroll down and the letters pour through a double helix to form a second photo (GPU/WebGL). Scroll up to reverse it.
 - **Secret letter:** a shaking "A message for you" envelope opens into your own written message.
@@ -39,6 +41,9 @@ birthday-wish/
 ├── main.js             # Bouquet, burst, butterfly, sparkles
 ├── story.js            # Word photos, scroll, zoom, letter, friend link
 ├── morph.js            # DNA whirlpool shader
+├── flowers.js      # 3D flower types
+├── picker.js       # Bouquet selection screen
+├── again.js        # "Choose another bouquet" flow
 ├── vercel.json         # Cron schedule
 ├── vite.config.js
 └── package.json
