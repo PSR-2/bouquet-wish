@@ -13,7 +13,7 @@ let target = 0, prog = 0, touchY = null, startBouquet = () => {};
 
 /* ---- form: second photo + quote (added from JS) ---- */
 $('link').previousElementSibling.insertAdjacentHTML('beforebegin', `
-  <label class="file" for="photo2"><span id="photo2Label">📷 Second photo (optional, but recommended for a more beautiful experience)</span></label>
+    <label class="file" for="photo2"><span id="photo2Label">📷 Choose second photo<span style="display:block;margin-top:4px;font-weight:400;font-size:12px;opacity:.55">Optional, but recommended for a more beautiful experience</span></span></label>
   <input id="photo2" type="file" accept="image/*" hidden />
      <textarea id="msg2" rows="2" placeholder="Type a message for your friend or special person" maxlength="300" style="border-radius:14px;border:1px solid rgba(255,140,200,.4);padding:14px;font:500 15px Poppins,sans-serif;background:rgba(255,255,255,.06);color:#fff;outline:none;resize:none"></textarea>`);
 $('intro').style.cssText += ';align-items:flex-start;overflow-y:auto';
