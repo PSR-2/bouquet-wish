@@ -241,6 +241,7 @@ for (let i = 0; i < COUNT; i++) {
   lily.baseScale = rnd(0.8, 1.0);
   lily.delay = (polar / MAX_POLAR) * 0.4 + rnd(0, 0.2);
     lily.home = lily.group.position.clone();
+lily.quat = lily.group.quaternion.clone();
   bouquet.add(lily.group);
   lilies.push(lily);
 }
@@ -432,7 +433,7 @@ let start = Number.MAX_SAFE_INTEGER;
 const DURATION = 5;
 let last = performance.now();
 
-renderer.setAnimationLoop(() => {
+function frame() {
   const nowMs = performance.now();
   const now = nowMs / 1000;
   const dt = Math.min((nowMs - last) / 1000, 0.05);
@@ -513,10 +514,21 @@ renderer.setAnimationLoop(() => {
   sparkles.material.opacity = 0.5 + 0.25 * Math.sin(now * 2);
   renderer.render(scene, camera);
     if (state === 'done' && $('wordphoto').style.display === 'block') renderer.setAnimationLoop(null);
-});
+}
+renderer.setAnimationLoop(frame);
 
 const parts = { lilies, petalMats, outerGeo, innerGeo, budMat, ribbonMat, wrapGeo, makePetalGeo };
 addEventListener('flowerchange', () => setFlower(document.body.dataset.flower, parts));
 setFlower(new URLSearchParams(location.search).get('flower'), parts);
 
-initStory(() => { start = performance.now() + 900; });
+initStory(() => {
+  for (const f of flyers) scene.remove(f.obj);
+  flyers.length = 0;
+  for (const l of lilies) { bouquet.add(l.group); l.group.quaternion.copy(l.quat); }
+  bouquet.add(base);
+  base.position.set(0, 0, 0); base.rotation.set(0, 0, 0); base.scale.set(1, 1, 1);
+  state = 'bloom'; finaleStarted = false; lastTap = 0;
+  ui.style.opacity = 0;
+  start = performance.now() + 900;
+  renderer.setAnimationLoop(frame);
+});

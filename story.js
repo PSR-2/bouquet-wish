@@ -1,5 +1,8 @@
 import { upload } from '@vercel/blob/client';
 import { makeMorph } from './morph.js';
+import { makeForm } from './form.js';
+
+let form = null;
 const $ = (id) => document.getElementById(id);
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 const ease = (x) => x * x * (3 - 2 * x);
@@ -74,7 +77,11 @@ document.body.insertAdjacentHTML('beforeend', `
 const env = $('env'), popup = $('popup');
 env.addEventListener('click', () => { $('popText').textContent = msg2; popup.classList.add('open'); });
 popup.addEventListener('click', () => popup.classList.remove('open'));
-function showEnvelope(on) { env.style.display = on && msg2 ? 'block' : 'none'; }
+function showEnvelope(on) {
+  env.style.display = on && msg2 ? 'block' : 'none';
+  const q = $('quote');
+  env.style.bottom = !B && q ? Math.max(80, innerHeight - q.getBoundingClientRect().top + 16) + 'px' : '';
+}
 async function readImage(file) {
   try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch { return await createImageBitmap(file); }
@@ -193,11 +200,14 @@ function drawReveal(L, now) {
   tctx.fillStyle = g; tctx.fillRect(0, 0, cw, ch);
   wctx.drawImage(tmp, 0, 0);
 }
-
 (function loop() {
   requestAnimationFrame(loop);
   if (!shown || !A) return;
   const now = performance.now() / 1000;
+  if (form) {
+    if (form(now - t0, A.base, A)) return;
+    form = null;
+  }
   prog += (target - prog) * 0.1;
   if (Math.abs(target - prog) < 0.002) prog = target;
    const moving = B && prog > 0 && prog < 1;
@@ -293,21 +303,33 @@ function release(e) {
 wc.addEventListener('pointerup', release);
 wc.addEventListener('pointercancel', release);
 
+let timers = [];
+function resetFinale() {
+  timers.forEach(clearTimeout); timers = [];
+  shown = false; form = null; target = prog = 0;
+  resetZoom(); Object.assign(view, goal);
+  wc.style.display = ''; wc.style.transform = '';
+  morph?.hide();
+  $('title').className = ''; $('title').innerHTML = ''; $('title').style.opacity = '';
+  $('again').classList.remove('show');
+  showEnvelope(false); popup.classList.remove('open');
+  hint.style.opacity = 0;
+}
+
 export function showFinale() {
   const title = $('title');
   title.innerHTML = `<div id="quote"><div class="w1">${esc(msg1)}</div></div>` + (person ? `<div class="w2">${esc(person)}</div>` : '');
   if (A) {
     shown = true; t0 = performance.now() / 1000;
     wc.style.display = 'block';
-    wc.style.transformOrigin = '50% 38%';
-    const intro = wc.animate([{ opacity: 0, transform: 'scale(3.6)' }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: 5200, easing: 'cubic-bezier(.22,.7,.2,1)', fill: 'forwards' });
-    intro.onfinish = () => intro.cancel(); // free the transform for zoom
+    form = makeForm(wctx, phrases, person);
+    form(0, A.base, A);
+    wc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
     title.className = 'photo';
   } else title.className = 'center';
-  requestAnimationFrame(() => requestAnimationFrame(() => title.classList.add('show')));
-  setTimeout(() => $('again').classList.add('show'), 6000);
-    if (!B) setTimeout(() => showEnvelope(true), 7000);
+  timers.push(setTimeout(() => title.classList.add('show'), A ? 4600 : 50));
+  timers.push(setTimeout(() => $('again').classList.add('show'), 6000));
+  if (!B) timers.push(setTimeout(() => showEnvelope(true), 7000));
 }
 
 /* ---- form, friend link ---- */
@@ -352,6 +374,15 @@ export function initStory(onStart) {
   document.body.appendChild(bar);
 
   let previewed = false;
+  const replay = document.createElement('button');
+  replay.type = 'button';
+  replay.textContent = '↻ Replay preview';
+  replay.style.cssText = 'width:100%;padding:14px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:500 15px Poppins,sans-serif;cursor:pointer';
+  replay.addEventListener('click', () => {
+    resetFinale();
+    begin(val('wish'), val('name'), val('msg'), val('msg2'));
+    bar.style.display = 'block';
+  });
   $('go').addEventListener('click', () => {
     if (previewed) { $('intro').classList.add('hide'); return; }
     previewed = true;
@@ -361,6 +392,7 @@ export function initStory(onStart) {
   bar.addEventListener('click', () => {
     $('intro').classList.remove('hide');
     $('go').textContent = '↩ Back to preview';
+    $('go').after(replay);
     $('intro').scrollTop = $('intro').scrollHeight;
   });
   $('again').addEventListener('click', () => location.reload());
